@@ -55,6 +55,40 @@ node mcp/server.js
 "command": "E:\\dev\\node\\node.exe"
 ```
 
+### Cursor 工具权限（容易踩坑）
+
+Cursor 默认对 MCP 工具逐次审批。如果 **Settings → Agents → Approvals & Execution** 里的 Run Mode 是 **Allowlist**，而服务不在白名单里，调用会被**直接拦截**，不会弹批准框。
+
+在用户级 `C:\Users\Administrator\.cursor\permissions.json` 中加入：
+
+```json
+{
+  "mcpAllowlist": [
+    "laravel-rust-docs:*"
+  ]
+}
+```
+
+如果还要保留其他 MCP 服务，一并列出，例如：
+
+```json
+{
+  "mcpAllowlist": [
+    "laravel-rust-docs:*",
+    "magpie-artifacts:*",
+    "codegraph:*",
+    "mysql:*"
+  ]
+}
+```
+
+说明：
+
+- 每条格式是 `server:tool`，大小写不敏感，`*` 可通配；`laravel-rust-docs:*` 表示该服务下所有工具。
+- 只要 `permissions.json` 里出现 `mcpAllowlist`，它会**整体替换** IDE 里的 MCP 白名单，所以要把想自动运行的服务器都列上。
+- `permissions.json` 保存后自动重读；`mcp.json` 改动后仍需重启 Cursor。
+- Run Mode 建议设为 **Auto-review**（默认）或 **Allowlist**。
+
 ## 在 Claude Desktop 中配置
 
 编辑 `%APPDATA%\Claude\claude_desktop_config.json`，加入同样的 `mcpServers` 配置，然后重启 Claude Desktop。

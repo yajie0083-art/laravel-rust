@@ -161,6 +161,18 @@ laravel-rust-docs-zh/
 
 重启 Cursor 后可以直接说：“用 laravel-rust-docs 查一下队列重试怎么做”。
 
+如果调用时提示 **MCP 工具被权限配置拦截**：Cursor 默认逐次审批 MCP 工具；在 `C:\Users\Administrator\.cursor\permissions.json` 中加入：
+
+```json
+{
+  "mcpAllowlist": [
+    "laravel-rust-docs:*"
+  ]
+}
+```
+
+并把 **Settings → Agents → Approvals & Execution** 的 Run Mode 设为 **Auto-review** 或 **Allowlist**。`permissions.json` 会整体替换 IDE 的 MCP 白名单；如果还要自动运行其他 MCP 服务，把它们的 `server:*` 一并列出。
+
 ### 安装 Skill
 
 把 `skill/laravel-rust-docs/` 整个文件夹复制到：
