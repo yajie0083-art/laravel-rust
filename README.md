@@ -98,7 +98,7 @@ laravel-rust-docs-zh/
    git init -b main
    git add .
    git commit -m "docs: Laravel Rust 中文文档"
-   git remote add origin https://github.com/<你的用户名>/laravel-rust-docs-zh.git
+   git remote add origin https://github.com/<你的用户名>/<仓库名>.git
    git push -u origin main
    ```
 
@@ -106,14 +106,14 @@ laravel-rust-docs-zh/
 4. 等待 Actions 中的 `Deploy docs to GitHub Pages` 工作流完成，然后访问：
 
    ```text
-   https://<你的用户名>.github.io/laravel-rust-docs-zh/
+   https://<你的用户名>.github.io/<仓库名>/
    ```
 
 补充说明：
 
 - 站点全部使用相对路径，部署在 `/<仓库名>/` 这样的子路径下也能正常加载样式、搜索索引和站内链接。
 - 公开仓库可免费使用 GitHub Pages；私有仓库使用 Pages 需要 GitHub Pro、Team 或 Enterprise。
-- 如果首次运行在 `configure-pages` 步骤失败，按第 3 步手动把 Pages Source 设为 **GitHub Actions**，再在 Actions 页面重新运行工作流。
+- **必须先在 Settings → Pages 手动把 Source 设为 GitHub Actions**。如果工作流在 `configure-pages` 步骤报 `Resource not accessible by integration`，说明 Pages 还没有启用；不要使用 `enablement: true`，`GITHUB_TOKEN` 没有创建 Pages 站点的权限。
 - 工作流也支持手动触发：Actions → `Deploy docs to GitHub Pages` → Run workflow。
 - 需要自定义域名时，在 Pages 设置中填写域名即可；也可以把域名写入 `site/CNAME`。
 
