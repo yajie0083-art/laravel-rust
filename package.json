@@ -1,0 +1,31 @@
+{
+  "name": "laravel-rust-docs-zh",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Laravel Rust 官方文档的简体中文翻译与静态文档站",
+  "scripts": {
+    "build": "node tools/build.js",
+    "serve": "node tools/serve.js",
+    "fetch": "python tools/fetch_docs.py",
+    "check": "node tools/test_app_js.js",
+    "check:zh": "python tools/check_zh.py",
+    "check:audit": "python tools/audit_zh.py && python tools/term_audit.py && python tools/code_audit.py",
+    "check:site": "python tools/check_site.py"
+  },
+  "keywords": [
+    "laravel",
+    "rust",
+    "documentation",
+    "chinese"
+  ],
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "highlight.js": "^11.12.0",
+    "marked": "^15.0.12",
+    "marked-alert": "^2.1.2"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1"
+  }
+}

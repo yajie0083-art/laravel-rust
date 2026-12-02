@@ -1,0 +1,9 @@
+node_modules/
+site/
+*.zip
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

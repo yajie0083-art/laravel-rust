@@ -1,0 +1,110 @@
+# Laravel Rust 中文文档翻译规范
+
+本项目的任务是把 `source/en/*.md`（Laravel Rust 0.x 官方文档原文）逐篇翻译为简体中文，写入 `source/zh/<slug>.md`，再由构建脚本生成静态文档站。
+
+## 总体要求
+
+1. **完整翻译，不删减。** 每一篇都必须逐段翻译，禁止摘要、合并、省略。小节数量、顺序、标题层级必须与原文一致。
+2. **术语统一。** 使用下方术语表；同一术语全篇保持一致。
+3. **中文表达自然。** 采用技术文档语气，句子通顺，避免逐词硬译。英文的长句可以拆分。正文人称统一用「你」，不用「您」。
+4. **保留 Markdown 结构。** 标题层级、列表、表格、引用、代码围栏、链接、加粗/斜体等格式保持原样。
+5. **保留锚点。** 原文中形如 `<a name="meet-laravel"></a>` 的锚点行原样保留，不要翻译、不要删除。目录里的链接文字翻译，`href`（如 `#meet-laravel`）保持英文原样。
+6. **保留代码。** 代码围栏内的代码、标识符、字符串、命令、配置项、路径、类型名、方法名一律不翻译；代码注释可以翻译成中文。行内代码（反引号内容）保持原样。
+7. **保留专有名词。** Laravel、Laravel Cloud、Rust、Cargo、Axum、Tokio、Inertia、React、TypeScript、Tailwind、Vite、Vite Plus、PostgreSQL、MySQL、SQLite、Redis、Valkey、Composer、Herd、routing 的 API 名等保持英文。
+8. **保留站内链接。** `/rust/docs/xxx`、`https://laravel.com/rust/docs/xxx` 等链接路径不改，只翻译链接文字。外部链接同样只翻译文字。
+9. **提示框语法保留。** `> [!NOTE]`、`> [!WARNING]` 原样保留，只翻译其后的正文。
+10. **输出编码 UTF-8。** 文件开头不要加 `# 翻译说明` 之类的额外内容，直接以原文的一级标题开始。
+
+## 术语表
+
+| 英文 | 中文 |
+| --- | --- |
+| Installation | 安装 |
+| Routing | 路由 |
+| Handlers | 处理器 |
+| Middleware | 中间件 |
+| Requests | 请求 |
+| Responses | 响应 |
+| Validation | 验证 |
+| Session | 会话 |
+| Cookies | Cookie |
+| CSRF Protection | CSRF 防护 |
+| Errors / Error Handling | 错误 / 错误处理 |
+| Logging | 日志 |
+| Tracing | 链路追踪 |
+| Lifecycle | 请求生命周期 |
+| Service Container | 服务容器 |
+| Request Context | 请求上下文 |
+| Views | 视图 |
+| Templates | 模板 |
+| Head | Head 元数据 |
+| Broadcasting | 广播 |
+| Cache | 缓存 |
+| Tasks | 任务 |
+| Console | 控制台命令 |
+| Events | 事件 |
+| Feature Flags | 功能开关 |
+| Filesystem | 文件系统 |
+| HTTP Client | HTTP 客户端 |
+| Packages | 扩展包 |
+| Processes | 进程 |
+| Queues | 队列 |
+| Rate Limiting | 速率限制 |
+| Scheduling | 任务调度 |
+| WebSockets | WebSocket |
+| Workflows | 工作流 |
+| Database | 数据库 |
+| Query Builder | 查询构建器 |
+| Pagination | 分页 |
+| Schema | 表结构 |
+| Migrations | 数据库迁移 |
+| Seeding | 数据填充 |
+| Models | 模型 |
+| Model Relationships | 模型关联 |
+| Factories | 模型工厂 |
+| Authentication | 认证 |
+| Authorization | 授权 |
+| Email Verification | 邮箱验证 |
+| Encryption | 加密 |
+| Hashing | 哈希 |
+| Resetting Passwords | 重置密码 |
+| Social Login | 社交登录 |
+| Mail | 邮件 |
+| Notifications | 通知 |
+| SMS | 短信 |
+| Testing | 测试 |
+| driver | 驱动 |
+| connection | 连接 |
+| queue worker | 队列工作进程 |
+| job | 任务（队列中的 job） |
+| dispatch | 分发 |
+| payload | 载荷 |
+| migration | 迁移 |
+| seeder | 填充器 |
+| factory | 工厂 |
+| guard | 守卫 |
+| token | 令牌 |
+| cookie | Cookie |
+| session | 会话 |
+| request | 请求 |
+| response | 响应 |
+| handler | 处理器 |
+| route | 路由 |
+| endpoint | 端点 |
+| closure | 闭包 |
+| trait | trait |
+| struct | 结构体 |
+| enum | 枚举 |
+| crate | crate |
+| feature flag | 功能开关 |
+| callout | 提示框 |
+
+## 质量自查
+
+写完每个文件后：
+
+1. 确认文件存在且非空；
+2. 确认一级标题只有 1 个，标题层级与原文对应；
+3. 确认代码围栏数量（```）与原文一致；
+4. 确认没有遗留整段英文正文（代码、标识符、链接除外）；
+5. 不要修改 `source/en/`、`tools/`、`site/` 下的任何文件。

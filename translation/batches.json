@@ -1,0 +1,219 @@
+[
+  {
+    "slugs": [
+      "installation",
+      "development",
+      "configuration",
+      "structure",
+      "prelude",
+      "deployment",
+      "lifecycle"
+    ],
+    "bytes": 75694,
+    "id": 1
+  },
+  {
+    "slugs": [
+      "container",
+      "context",
+      "routing",
+      "handlers"
+    ],
+    "bytes": 63341,
+    "id": 2
+  },
+  {
+    "slugs": [
+      "middleware",
+      "requests"
+    ],
+    "bytes": 46682,
+    "id": 3
+  },
+  {
+    "slugs": [
+      "validation"
+    ],
+    "bytes": 81795,
+    "id": 4
+  },
+  {
+    "slugs": [
+      "responses",
+      "urls",
+      "session",
+      "cookies",
+      "csrf"
+    ],
+    "bytes": 68593,
+    "id": 5
+  },
+  {
+    "slugs": [
+      "errors",
+      "logging",
+      "tracing"
+    ],
+    "bytes": 53710,
+    "id": 6
+  },
+  {
+    "slugs": [
+      "inertia",
+      "views"
+    ],
+    "bytes": 55835,
+    "id": 7
+  },
+  {
+    "slugs": [
+      "templates",
+      "head",
+      "broadcasting"
+    ],
+    "bytes": 71185,
+    "id": 8
+  },
+  {
+    "slugs": [
+      "cache",
+      "tasks",
+      "console"
+    ],
+    "bytes": 68895,
+    "id": 9
+  },
+  {
+    "slugs": [
+      "events",
+      "feature-flags",
+      "filesystem"
+    ],
+    "bytes": 64637,
+    "id": 10
+  },
+  {
+    "slugs": [
+      "http-client",
+      "packages",
+      "processes"
+    ],
+    "bytes": 76619,
+    "id": 11
+  },
+  {
+    "slugs": [
+      "queues"
+    ],
+    "bytes": 74657,
+    "id": 12
+  },
+  {
+    "slugs": [
+      "rate-limiting",
+      "scheduling",
+      "websockets"
+    ],
+    "bytes": 53968,
+    "id": 13
+  },
+  {
+    "slugs": [
+      "workflows"
+    ],
+    "bytes": 52551,
+    "id": 14
+  },
+  {
+    "slugs": [
+      "database"
+    ],
+    "bytes": 45151,
+    "id": 15
+  },
+  {
+    "slugs": [
+      "queries",
+      "pagination"
+    ],
+    "bytes": 60949,
+    "id": 16
+  },
+  {
+    "slugs": [
+      "schema",
+      "migrations",
+      "seeding",
+      "redis"
+    ],
+    "bytes": 68367,
+    "id": 17
+  },
+  {
+    "slugs": [
+      "models"
+    ],
+    "bytes": 70103,
+    "id": 18
+  },
+  {
+    "slugs": [
+      "model-relationships"
+    ],
+    "bytes": 66145,
+    "id": 19
+  },
+  {
+    "slugs": [
+      "factories"
+    ],
+    "bytes": 21121,
+    "id": 20
+  },
+  {
+    "slugs": [
+      "search"
+    ],
+    "bytes": 46486,
+    "id": 21
+  },
+  {
+    "slugs": [
+      "authentication",
+      "authorization",
+      "verification",
+      "encryption",
+      "hashing"
+    ],
+    "bytes": 72583,
+    "id": 22
+  },
+  {
+    "slugs": [
+      "passwords",
+      "social-login",
+      "mail"
+    ],
+    "bytes": 71650,
+    "id": 23
+  },
+  {
+    "slugs": [
+      "notifications",
+      "slack",
+      "sms",
+      "time",
+      "lottery",
+      "strings"
+    ],
+    "bytes": 76064,
+    "id": 24
+  },
+  {
+    "slugs": [
+      "testing"
+    ],
+    "bytes": 43190,
+    "id": 25
+  }
+]
