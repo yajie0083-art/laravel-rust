@@ -10,7 +10,10 @@
     "check": "node tools/test_app_js.js",
     "check:zh": "python tools/check_zh.py",
     "check:audit": "python tools/audit_zh.py && python tools/term_audit.py && python tools/code_audit.py",
-    "check:site": "python tools/check_site.py"
+    "check:site": "python tools/check_site.py",
+    "mcp": "node mcp/server.js",
+    "mcp:test": "node mcp/test.js",
+    "skill:index": "node tools/gen_skill_index.js"
   },
   "keywords": [
     "laravel",

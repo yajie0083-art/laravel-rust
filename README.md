@@ -50,10 +50,13 @@ laravel-rust-docs-zh/
 │  ├─ audit_zh.py    检查正文是否残留整段英文
 │  ├─ term_audit.py  检查常见英文术语是否漏译
 │  ├─ code_audit.py  对比中英文代码块，避免代码被误翻译
+│  ├─ gen_skill_index.js 生成 Skill 的页面索引
 │  ├─ build.js       Markdown -> 静态站点生成器
 │  ├─ check_site.py  校验站内链接与锚点
 │  ├─ test_app_js.js 用 JSDOM 测试主题、导航、搜索交互
 │  └─ serve.js       零依赖静态预览服务器
+├─ mcp/              MCP 服务（stdio，检索 67 篇文档）
+├─ skill/            Cursor / Claude Skill（laravel-rust-docs）
 ├─ site/             构建产物（自动生成，不要手改）
 └─ translation/      分批计划 batches.json
 ```
@@ -78,6 +81,9 @@ laravel-rust-docs-zh/
 | `npm run check:audit` | 检查英文残留、术语漏译与代码块改动 |
 | `npm run check:site` | 检查站内链接、跨页锚点和资源引用 |
 | `npm run check` | 运行前端交互烟雾测试（JSDOM） |
+| `npm run mcp` | 启动文档 MCP 服务（stdio） |
+| `npm run mcp:test` | 测试 MCP 的搜索、小节、代码示例等工具 |
+| `npm run skill:index` | 重新生成 Skill 的 67 篇页面索引 |
 
 ## 翻译与更新流程
 
@@ -125,6 +131,54 @@ laravel-rust-docs-zh/
 - 右侧目录由页面内的 `h2`/`h3` 自动生成，滚动时通过 IntersectionObserver 之外的轻量滚动监听高亮当前小节。
 - 深色模式默认跟随系统，用户选择会写入 `localStorage`。
 - 所有内部链接在构建时重写为相对路径，`/rust/docs/<slug>` 会变成 `<slug>.html`，因此站点可以部署在任意子路径下。
+
+## 给 AI 使用：MCP 与 Skill
+
+67 篇文档约 1.5MB，不适合整篇塞进上下文。项目提供两层能力：
+
+- **MCP 服务**（`mcp/`）：零依赖 stdio 服务，提供全文搜索、按页/按节读取、目录和代码示例检索。
+- **Skill**（`skill/laravel-rust-docs/`）：规定 AI 先查文档再写代码，并给出核心心智模型、任务到页面的映射、常见坑和任务配方。
+
+两者配合使用：Skill 决定「什么时候查、查哪篇、怎么写」，MCP 负责「把原文检索出来」。
+
+### 配置 MCP
+
+在 Cursor 全局 `C:\Users\Administrator\.cursor\mcp.json` 或项目 `.cursor/mcp.json` 中加入：
+
+```json
+{
+  "mcpServers": {
+    "laravel-rust-docs": {
+      "command": "node",
+      "args": ["E:\\project\\laravel-rust-docs-zh\\mcp\\server.js"],
+      "env": {
+        "LARAVEL_RUST_DOCS_ROOT": "E:\\project\\laravel-rust-docs-zh"
+      }
+    }
+  }
+}
+```
+
+重启 Cursor 后可以直接说：“用 laravel-rust-docs 查一下队列重试怎么做”。
+
+### 安装 Skill
+
+把 `skill/laravel-rust-docs/` 整个文件夹复制到：
+
+- Cursor：`C:\Users\Administrator\.cursor\skills\laravel-rust-docs`
+- 或项目内：`<项目>\.cursor\skills\laravel-rust-docs`
+
+重启编辑器后，Skill 会根据 `description` 自动触发，也可以显式说“用 laravel-rust-docs skill”。
+
+### 验证
+
+```shell
+npm run mcp:test
+```
+
+会验证 `initialize`、工具列表、中文搜索、按锚点读取、代码示例、目录和整页读取。MCP 是本地只读服务，不访问网络。
+
+详细说明见 [`mcp/README.md`](./mcp/README.md) 和 [`skill/laravel-rust-docs/README.md`](./skill/laravel-rust-docs/README.md)。
 
 ## 免责声明
 
