@@ -7,20 +7,14 @@
       "structure",
       "prelude",
       "deployment",
-      "lifecycle"
-    ],
-    "bytes": 75694,
-    "id": 1
-  },
-  {
-    "slugs": [
+      "lifecycle",
       "container",
       "context",
       "routing",
       "handlers"
     ],
-    "bytes": 63341,
-    "id": 2
+    "bytes": 139035,
+    "id": 1
   },
   {
     "slugs": [
@@ -28,14 +22,14 @@
       "requests"
     ],
     "bytes": 46682,
-    "id": 3
+    "id": 2
   },
   {
     "slugs": [
       "validation"
     ],
     "bytes": 81795,
-    "id": 4
+    "id": 3
   },
   {
     "slugs": [
@@ -43,139 +37,91 @@
       "urls",
       "session",
       "cookies",
-      "csrf"
-    ],
-    "bytes": 68593,
-    "id": 5
-  },
-  {
-    "slugs": [
+      "csrf",
       "errors",
       "logging",
       "tracing"
     ],
-    "bytes": 53710,
-    "id": 6
+    "bytes": 122303,
+    "id": 4
   },
   {
     "slugs": [
       "inertia",
-      "views"
-    ],
-    "bytes": 55835,
-    "id": 7
-  },
-  {
-    "slugs": [
+      "views",
       "templates",
       "head",
-      "broadcasting"
+      "broadcasting",
+      "cache"
     ],
-    "bytes": 71185,
-    "id": 8
+    "bytes": 152250,
+    "id": 5
   },
   {
     "slugs": [
-      "cache",
       "tasks",
-      "console"
-    ],
-    "bytes": 68895,
-    "id": 9
-  },
-  {
-    "slugs": [
+      "console",
       "events",
       "feature-flags",
-      "filesystem"
+      "filesystem",
+      "http-client"
     ],
-    "bytes": 64637,
-    "id": 10
+    "bytes": 140712,
+    "id": 6
   },
   {
     "slugs": [
-      "http-client",
       "packages",
       "processes"
     ],
-    "bytes": 76619,
-    "id": 11
+    "bytes": 44209,
+    "id": 7
   },
   {
     "slugs": [
       "queues"
     ],
     "bytes": 74657,
-    "id": 12
+    "id": 8
   },
   {
     "slugs": [
       "rate-limiting",
       "scheduling",
-      "websockets"
-    ],
-    "bytes": 53968,
-    "id": 13
-  },
-  {
-    "slugs": [
-      "workflows"
-    ],
-    "bytes": 52551,
-    "id": 14
-  },
-  {
-    "slugs": [
+      "websockets",
+      "workflows",
       "database"
     ],
-    "bytes": 45151,
-    "id": 15
+    "bytes": 151670,
+    "id": 9
   },
   {
     "slugs": [
       "queries",
-      "pagination"
-    ],
-    "bytes": 60949,
-    "id": 16
-  },
-  {
-    "slugs": [
+      "pagination",
       "schema",
       "migrations",
       "seeding",
       "redis"
     ],
-    "bytes": 68367,
-    "id": 17
+    "bytes": 129316,
+    "id": 10
   },
   {
     "slugs": [
       "models"
     ],
     "bytes": 70103,
-    "id": 18
+    "id": 11
   },
   {
     "slugs": [
-      "model-relationships"
-    ],
-    "bytes": 66145,
-    "id": 19
-  },
-  {
-    "slugs": [
-      "factories"
-    ],
-    "bytes": 21121,
-    "id": 20
-  },
-  {
-    "slugs": [
+      "model-relationships",
+      "factories",
       "search"
     ],
-    "bytes": 46486,
-    "id": 21
+    "bytes": 133752,
+    "id": 12
   },
   {
     "slugs": [
@@ -183,19 +129,13 @@
       "authorization",
       "verification",
       "encryption",
-      "hashing"
-    ],
-    "bytes": 72583,
-    "id": 22
-  },
-  {
-    "slugs": [
+      "hashing",
       "passwords",
       "social-login",
       "mail"
     ],
-    "bytes": 71650,
-    "id": 23
+    "bytes": 144233,
+    "id": 13
   },
   {
     "slugs": [
@@ -204,16 +144,10 @@
       "sms",
       "time",
       "lottery",
-      "strings"
-    ],
-    "bytes": 76064,
-    "id": 24
-  },
-  {
-    "slugs": [
+      "strings",
       "testing"
     ],
-    "bytes": 43190,
-    "id": 25
+    "bytes": 119254,
+    "id": 14
   }
 ]

@@ -1,4 +1,4 @@
-# Laravel Rust 文档 Skill
+﻿# Laravel Rust 文档 Skill
 
 这个 Skill 让 AI 在写 Laravel Rust（0.x Beta）代码前先查文档，而不是套用 Laravel PHP 的记忆。
 
@@ -18,8 +18,8 @@ Skill 本身只提供使用规范；真正的文档检索由 `laravel-rust-docs`
 
 没有 MCP 时，Skill 会让模型直接读取文档仓库：
 
-- 中文：`source/zh/<slug>.md`
-- 英文原文：`source/en/<slug>.md`
+- 中文：`source/rust/zh/<slug>.md`
+- 英文原文：`source/rust/en/<slug>.md`
 
 ## 文件
 
@@ -34,3 +34,4 @@ Skill 本身只提供使用规范；真正的文档检索由 `laravel-rust-docs`
 ```shell
 npm run skill:index
 ```
+

@@ -2,22 +2,24 @@
   "name": "laravel-rust-docs-zh",
   "version": "1.0.0",
   "private": true,
-  "description": "Laravel Rust 官方文档的简体中文翻译与静态文档站",
+  "description": "Laravel Rust / Go 官方文档的简体中文翻译与双版本静态文档站",
   "scripts": {
     "build": "node tools/build.js",
     "serve": "node tools/serve.js",
     "fetch": "python tools/fetch_docs.py",
     "check": "node tools/test_app_js.js",
-    "check:zh": "python tools/check_zh.py",
-    "check:audit": "python tools/audit_zh.py && python tools/term_audit.py && python tools/code_audit.py",
+    "check:zh": "python tools/check_zh.py rust && python tools/check_zh.py go",
+    "check:audit": "python tools/audit_zh.py rust && python tools/term_audit.py rust && python tools/code_audit.py rust && python tools/audit_zh.py go && python tools/term_audit.py go && python tools/code_audit.py go",
     "check:site": "python tools/check_site.py",
     "mcp": "node mcp/server.js",
     "mcp:test": "node mcp/test.js",
-    "skill:index": "node tools/gen_skill_index.js"
+    "skill:index": "node tools/gen_skill_index.js rust && node tools/gen_skill_index.js go",
+    "plan:batches": "python tools/plan_batches.py"
   },
   "keywords": [
     "laravel",
     "rust",
+    "go",
     "documentation",
     "chinese"
   ],

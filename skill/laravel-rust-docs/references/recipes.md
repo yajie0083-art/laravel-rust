@@ -1,10 +1,10 @@
-# 常用任务配方
+﻿# 常用任务配方
 
 每个配方都按「先搜什么 → 读哪篇 → 落地步骤」组织。不要跳过文档直接猜 API。
 
 ## 1. 新增一条路由和一个处理器
 
-- 搜索：`laravel_rust_search({ query: "routing route parameters", limit: 6 })`
+- 搜索：`laravel_docs_search({ query: "routing route parameters", limit: 6 })`
 - 先读：`routing`（基础路由、参数、路由组）、`handlers`（基础处理器、处理器与路由）
 - 步骤：
   1. 在 `src/routes/web.rs`（或项目现有路由模块）里注册 `route.get/post(...)`。
@@ -14,7 +14,7 @@
 
 ## 2. 验证并授权一个表单
 
-- 搜索：`laravel_rust_search({ query: "Valid Validate 表单验证", limit: 8 })`
+- 搜索：`laravel_docs_search({ query: "Valid Validate 表单验证", limit: 8 })`
 - 先读：`validation`（快速上手、规则、错误响应）、`authorization`（策略与 `Valid<T>` 授权）
 - 步骤：
   1. 定义输入结构体，派生 `Validate`，字段上加 `#[validate(...)]`。
@@ -24,7 +24,7 @@
 
 ## 3. 新建模型和迁移
 
-- 搜索：`laravel_rust_search({ query: "Model migration Schema Blueprint", limit: 8 })`
+- 搜索：`laravel_docs_search({ query: "Model migration Schema Blueprint", limit: 8 })`
 - 先读：`models`（定义模型、创建/更新、查询）、`migrations`、`schema`
 - 步骤：
   1. 在 `src/models/` 定义结构体，派生 `Model`，按文档声明表名、主键、时间戳和关联。
@@ -34,7 +34,7 @@
 
 ## 4. 分发一个队列任务
 
-- 搜索：`laravel_rust_search({ query: "Queueable job dispatch 队列", limit: 8 })`
+- 搜索：`laravel_docs_search({ query: "Queueable job dispatch 队列", limit: 8 })`
 - 先读：`queues`（创建任务、分发、重试与超时、任务中的模型）
 - 步骤：
   1. 定义任务结构体，派生 `Queueable`，字段只放可序列化数据或模型。
@@ -44,7 +44,7 @@
 
 ## 5. 启动一个工作流
 
-- 搜索：`laravel_rust_search({ query: "workflow step start 工作流", limit: 8 })`
+- 搜索：`laravel_docs_search({ query: "workflow step start 工作流", limit: 8 })`
 - 先读：`workflows`（定义、启动运行、步骤、等待与恢复、失败处理）
 - 步骤：
   1. 定义输入结构体，用 `#[workflow(name = "...")] impl YourWorkflow` 写 `handle(self, run: &Run, ...)`。
@@ -54,7 +54,7 @@
 
 ## 6. 写一个功能测试
 
-- 搜索：`laravel_rust_search({ query: "testing assert 测试客户端", limit: 8 })`
+- 搜索：`laravel_docs_search({ query: "testing assert 测试客户端", limit: 8 })`
 - 先读：`testing`（测试客户端、认证、Cookie/会话、JSON 断言、数据库断言）、`factories`
 - 步骤：
   1. 用 `#[laravel::test] async fn ...(app: Application)` 声明测试。
@@ -64,7 +64,8 @@
 
 ## 快速判断该读哪篇
 
-- 不确定主题：先 `laravel_rust_list_pages()`。
-- 页面太大：先 `laravel_rust_outline({ slug })`，再 `laravel_rust_get_section({ slug, anchor })`。
-- 只想要代码：`laravel_rust_get_code_examples({ query, language: "rust" })`。
+- 不确定主题：先 `laravel_docs_list_pages()`。
+- 页面太大：先 `laravel_docs_outline({ slug })`，再 `laravel_docs_get_section({ slug, anchor })`。
+- 只想要代码：`laravel_docs_get_code_examples({ query, language: "rust" })`。
 - 中文看不懂某句：用 `lang: "en"` 读英文原文对照。
+

@@ -1,17 +1,19 @@
 # -*- coding: utf-8 -*-
 """Compare fenced code blocks between English and Chinese docs.
 
-Only non-comment lines are compared, so translated comments are allowed while
-translated identifiers, strings, commands, and config keys are reported.
+Usage: python tools/code_audit.py [version]
 """
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EN = ROOT / "source" / "en"
-ZH = ROOT / "source" / "zh"
-NAV = json.loads((ROOT / "source" / "nav.json").read_text(encoding="utf-8"))
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "rust"
+BASE = ROOT / "source" / VERSION
+EN = BASE / "en"
+ZH = BASE / "zh"
+NAV = json.loads((BASE / "nav.json").read_text(encoding="utf-8"))
 ORDER = [item["slug"] for group in NAV for item in group["items"]]
 
 BLOCK = re.compile(r"^```([^\n]*)\n(.*?)^```\s*$", re.M | re.S)
@@ -49,12 +51,12 @@ def main() -> None:
             zip(en_blocks, zh_blocks), 1
         ):
             if en_lang != zh_lang:
-                print(f"{slug} block {index}: language {zh_lang!r} != {en_lang!r}")
+                print(f"[{VERSION}] {slug} block {index}: language {zh_lang!r} != {en_lang!r}")
                 mismatches += 1
             en_lines = code_lines(en_code)
             zh_lines = code_lines(zh_code)
             if en_lines != zh_lines:
-                print(f"{slug} block {index} ({en_lang}): code changed")
+                print(f"[{VERSION}] {slug} block {index} ({en_lang}): code changed")
                 for a, b in zip(en_lines, zh_lines):
                     if a != b:
                         print(f"   en: {a[:140]}")
@@ -63,7 +65,7 @@ def main() -> None:
                 if len(en_lines) != len(zh_lines):
                     print(f"   line count {len(zh_lines)} != {len(en_lines)}")
                 mismatches += 1
-    print(f"\n{mismatches} suspicious code blocks")
+    print(f"\n[{VERSION}] {mismatches} suspicious code blocks")
 
 
 if __name__ == "__main__":

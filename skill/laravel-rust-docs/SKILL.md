@@ -1,4 +1,4 @@
----
+﻿---
 name: laravel-rust-docs
 description: Use when building, debugging, or reviewing Laravel for Rust (Laravel Rust 0.x) applications — routing, handlers, middleware, requests, validation, models, migrations, queries, queues, workflows, auth, testing. 中文触发：Laravel Rust、Laravel for Rust、Rust 全栈框架、Laravel 的 Rust 版本。
 ---
@@ -11,15 +11,15 @@ Laravel Rust（Laravel for Rust）是 Laravel 官方基于 Axum + Tokio 的全�
 
 优先使用 `laravel-rust-docs` MCP 服务：
 
-1. `laravel_rust_search({ query: "队列 重试", limit: 8 })` — 先定位页面和小节。
-2. `laravel_rust_outline({ slug: "queues" })` — 看大页面的标题结构。
-3. `laravel_rust_get_section({ slug: "queues", anchor: "job-options" })` — 只读需要的小节。
-4. `laravel_rust_get_code_examples({ query: "dispatch", language: "rust" })` — 找可运行示例。
-5. `laravel_rust_list_pages()` — 不确定主题时先看全站目录。
+1. `laravel_docs_search({ query: "队列 重试", limit: 8 })` — 先定位页面和小节。
+2. `laravel_docs_outline({ slug: "queues" })` — 看大页面的标题结构。
+3. `laravel_docs_get_section({ slug: "queues", anchor: "job-options" })` — 只读需要的小节。
+4. `laravel_docs_get_code_examples({ query: "dispatch", language: "rust" })` — 找可运行示例。
+5. `laravel_docs_list_pages()` — 不确定主题时先看全站目录。
 
-搜索时可以中英文混用：中文用来找概念，英文 API 名（如 `Valid`、`Queueable`、`run.step`）用来精确定位。需要官方措辞时，用 `lang: "en"` 或 `laravel_rust_get_page({ slug, lang: "en" })`。
+搜索时可以中英文混用：中文用来找概念，英文 API 名（如 `Valid`、`Queueable`、`run.step`）用来精确定位。需要官方措辞时，用 `lang: "en"` 或 `laravel_docs_get_page({ slug, lang: "en" })`。
 
-如果 MCP 不可用：直接读仓库里的 `source/zh/<slug>.md`（中文）或 `source/en/<slug>.md`（英文原文，权威）。页面 slug 见 `references/index.md`。
+如果 MCP 不可用：直接读仓库里的 `source/rust/zh/<slug>.md`（中文）或 `source/rust/en/<slug>.md`（英文原文，权威）。页面 slug 见 `references/index.md`。
 
 引用文档时把页面和锚点一起写出来，例如 `（见 queues#job-options）`。
 
@@ -72,7 +72,7 @@ Laravel Rust（Laravel for Rust）是 Laravel 官方基于 Axum + Tokio 的全�
 - 工作流步骤要放在 `run.step(...)` 里，不要在步骤外做不可重放的副作用；工作流可能长时间挂起并在之后恢复。
 - 测试里的 `app.get(...)` 会走完整中间件、路由和错误处理管线；认证用 `acting_as`，会话用 `with_cookies_from`，时间用 `app.travel(...)`。
 - 生产环境确认 `APP_ENV=production`、`APP_DEBUG=false`；`APP_KEY` 必须保密。
-- 文档是 0.x Beta，API 可能变化；关键行为以 `source/en` 为准。
+- 文档是 0.x Beta，API 可能变化；关键行为以 `source/rust/en` 为准。
 
 ## 回答规范
 
@@ -82,3 +82,4 @@ Laravel Rust（Laravel for Rust）是 Laravel 官方基于 Axum + Tokio 的全�
 - 不确定 API 时，明确说“需要查文档”，不要编造方法名。
 
 更多按任务拆解的步骤见 `references/recipes.md`，完整页面清单见 `references/index.md`。
+

@@ -60,6 +60,6 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(port, "127.0.0.1", () => {
-  console.log(`Laravel Rust 中文文档: http://127.0.0.1:${port}`);
+  console.log(`Laravel 中文文档: http://127.0.0.1:${port}`);
   console.log(`静态目录: ${root}`);
 });

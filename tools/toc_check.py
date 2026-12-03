@@ -1,14 +1,87 @@
-import pathlib, re
+# -*- coding: utf-8 -*-
+"""Check that the TOC under each page's H1 has been translated.
+
+Usage: python tools/toc_check.py [version]
+"""
+import re
+import sys
+from pathlib import Path
+
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "rust"
+root = Path(__file__).resolve().parent.parent / "source" / VERSION / "zh"
+
+# 术语表要求保留英文的目录项，避免误报
+ALLOWED = {
+    "sqlite",
+    "websocket",
+    "panic",
+    "props",
+    "sentry",
+    "upsert",
+    "redis",
+    "amazon sqs",
+    "laravel cloud",
+    "cookie",
+    "html",
+    "inertia",
+    "cors",
+    "tick",
+    "url",
+    "tls",
+    "json",
+    "uuid",
+    "s3",
+    "sqs",
+    "smtp",
+    "resend",
+    "amazon ses",
+    "telnyx",
+    "google",
+    "github",
+    "microsoft",
+    "slack",
+    "block",
+    "laravel",
+    "rust",
+    "go",
+    "php",
+    "node",
+    "npm",
+    "vite",
+    "react",
+    "vue",
+    "svelte",
+    "mysql",
+    "postgresql",
+    "postgres",
+    "mariadb",
+    "valkey",
+    "stripe",
+    "pusher",
+    "reverb",
+    "horizon",
+    "octane",
+    "sail",
+}
+
 bad = []
-for p in sorted(pathlib.Path("source/zh").glob("*.md")):
-    text = p.read_text(encoding="utf-8")
+for path in sorted(root.glob("*.md")):
+    text = path.read_text(encoding="utf-8")
     h1 = re.search(r"^# .+$", text, re.M)
-    if not h1: continue
-    tail = text[h1.end():]
+    if not h1:
+        continue
+    tail = text[h1.end() :]
     nxt = re.search(r"^<a name=.*$|^##\s", tail, re.M)
-    region = tail[:nxt.start()] if nxt else tail
+    region = tail[: nxt.start()] if nxt else tail
     for line in region.splitlines():
-        m = re.match(r"^\s*- \[([^\]]+)\]", line)
-        if m and not re.search(r"[\u4e00-\u9fff]", m.group(1)):
-            bad.append(f"{p.name}: {m.group(1)}")
-print("\n".join(bad) if bad else "所有顶部目录均已中文化")
+        match = re.match(r"^\s*- \[([^\]]+)\]", line)
+        if not match:
+            continue
+        title = match.group(1).strip()
+        if re.search(r"[\u4e00-\u9fff]", title):
+            continue
+        if title.lower() in ALLOWED:
+            continue
+        bad.append(f"{path.name}: {title}")
+
+print("\n".join(bad) if bad else f"[{VERSION}] 所有顶部目录均已中文化")

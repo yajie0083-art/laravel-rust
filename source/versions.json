@@ -1,0 +1,18 @@
+[
+  {
+    "id": "rust",
+    "name": "Rust",
+    "label": "Laravel for Rust",
+    "status": "0.x Beta",
+    "official": "https://laravel.com/rust/docs/installation",
+    "docsBase": "https://laravel.com/rust/docs"
+  },
+  {
+    "id": "go",
+    "name": "Go",
+    "label": "Laravel for Go",
+    "status": "0.x Beta",
+    "official": "https://laravel.com/go/docs/installation",
+    "docsBase": "https://laravel.com/go/docs"
+  }
+]

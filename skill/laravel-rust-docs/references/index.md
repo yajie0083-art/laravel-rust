@@ -1,6 +1,6 @@
-# Laravel Rust 文档索引
+# Laravel for Rust 文档索引
 
-> MCP 可用时优先用 `laravel_rust_list_pages`；本文件是离线索引。
+> MCP 可用时优先用 `laravel_docs_list_pages({ version: "rust" })`；本文件是离线索引。
 > 共 67 篇，按官方侧边栏分组。
 
 

@@ -1,14 +1,20 @@
 # -*- coding: utf-8 -*-
-"""Compare source/en and source/zh structure, report translation progress."""
+"""Compare English and Chinese docs structure, report translation progress.
+
+Usage: python tools/check_zh.py [version]
+"""
 import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EN = ROOT / "source" / "en"
-ZH = ROOT / "source" / "zh"
-NAV = json.loads((ROOT / "source" / "nav.json").read_text(encoding="utf-8"))
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "rust"
+BASE = ROOT / "source" / VERSION
+EN = BASE / "en"
+ZH = BASE / "zh"
+NAV = json.loads((BASE / "nav.json").read_text(encoding="utf-8"))
 ORDER = [item["slug"] for group in NAV for item in group["items"]]
 
 HEADING = re.compile(r"^(#{1,6}) ", re.M)
@@ -60,7 +66,7 @@ def main() -> None:
             problems.append((slug, issues))
         rows.append((slug, size_ratio))
 
-    print(f"已翻译 {len(rows)}/{len(ORDER)} 篇")
+    print(f"[{VERSION}] 已翻译 {len(rows)}/{len(ORDER)} 篇")
     if missing:
         print("缺失:", " ".join(missing))
     if problems:

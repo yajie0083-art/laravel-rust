@@ -1,0 +1,325 @@
+[
+  {
+    "section": "Getting Started",
+    "items": [
+      {
+        "slug": "installation",
+        "title": "Installation"
+      },
+      {
+        "slug": "development",
+        "title": "Development"
+      },
+      {
+        "slug": "configuration",
+        "title": "Configuration"
+      },
+      {
+        "slug": "structure",
+        "title": "Directory Structure"
+      },
+      {
+        "slug": "deployment",
+        "title": "Deployment"
+      }
+    ]
+  },
+  {
+    "section": "Architecture Concepts",
+    "items": [
+      {
+        "slug": "lifecycle",
+        "title": "Request Lifecycle"
+      },
+      {
+        "slug": "services",
+        "title": "Services"
+      },
+      {
+        "slug": "context",
+        "title": "The Context"
+      }
+    ]
+  },
+  {
+    "section": "The Basics",
+    "items": [
+      {
+        "slug": "routing",
+        "title": "Routing"
+      },
+      {
+        "slug": "handlers",
+        "title": "Handlers"
+      },
+      {
+        "slug": "middleware",
+        "title": "Middleware"
+      },
+      {
+        "slug": "requests",
+        "title": "Requests"
+      },
+      {
+        "slug": "validation",
+        "title": "Validation"
+      },
+      {
+        "slug": "responses",
+        "title": "Responses"
+      },
+      {
+        "slug": "urls",
+        "title": "URL Generation"
+      },
+      {
+        "slug": "session",
+        "title": "Session"
+      },
+      {
+        "slug": "cookies",
+        "title": "Cookies"
+      },
+      {
+        "slug": "csrf",
+        "title": "CSRF Protection"
+      },
+      {
+        "slug": "errors",
+        "title": "Error Handling"
+      },
+      {
+        "slug": "logging",
+        "title": "Logging"
+      },
+      {
+        "slug": "tracing",
+        "title": "Tracing"
+      }
+    ]
+  },
+  {
+    "section": "Frontend",
+    "items": [
+      {
+        "slug": "inertia",
+        "title": "Inertia (React / Vue / Svelte)"
+      },
+      {
+        "slug": "views",
+        "title": "Views"
+      },
+      {
+        "slug": "templates",
+        "title": "Templates"
+      },
+      {
+        "slug": "head",
+        "title": "Head Metadata"
+      },
+      {
+        "slug": "vite",
+        "title": "Asset Bundling (Vite)"
+      }
+    ]
+  },
+  {
+    "section": "Digging Deeper",
+    "items": [
+      {
+        "slug": "broadcasting",
+        "title": "Broadcasting"
+      },
+      {
+        "slug": "cache",
+        "title": "Cache"
+      },
+      {
+        "slug": "tasks",
+        "title": "Concurrency and Tasks"
+      },
+      {
+        "slug": "console",
+        "title": "Console"
+      },
+      {
+        "slug": "events",
+        "title": "Events"
+      },
+      {
+        "slug": "feature-flags",
+        "title": "Feature Flags"
+      },
+      {
+        "slug": "filesystem",
+        "title": "File Storage"
+      },
+      {
+        "slug": "http-client",
+        "title": "HTTP Client"
+      },
+      {
+        "slug": "packages",
+        "title": "Package Development"
+      },
+      {
+        "slug": "processes",
+        "title": "Processes"
+      },
+      {
+        "slug": "queues",
+        "title": "Queues"
+      },
+      {
+        "slug": "rate-limiting",
+        "title": "Rate Limiting"
+      },
+      {
+        "slug": "scheduling",
+        "title": "Task Scheduling"
+      },
+      {
+        "slug": "websockets",
+        "title": "WebSockets"
+      },
+      {
+        "slug": "workflows",
+        "title": "Workflows"
+      }
+    ]
+  },
+  {
+    "section": "Database",
+    "items": [
+      {
+        "slug": "database",
+        "title": "Getting Started"
+      },
+      {
+        "slug": "queries",
+        "title": "Query Builder"
+      },
+      {
+        "slug": "pagination",
+        "title": "Pagination"
+      },
+      {
+        "slug": "schema",
+        "title": "Schema Builder"
+      },
+      {
+        "slug": "migrations",
+        "title": "Migrations"
+      },
+      {
+        "slug": "seeding",
+        "title": "Seeding"
+      },
+      {
+        "slug": "redis",
+        "title": "Redis"
+      }
+    ]
+  },
+  {
+    "section": "Models",
+    "items": [
+      {
+        "slug": "models",
+        "title": "Getting Started"
+      },
+      {
+        "slug": "model-relationships",
+        "title": "Relationships"
+      },
+      {
+        "slug": "factories",
+        "title": "Factories"
+      },
+      {
+        "slug": "search",
+        "title": "Search"
+      }
+    ]
+  },
+  {
+    "section": "Security",
+    "items": [
+      {
+        "slug": "authentication",
+        "title": "Authentication"
+      },
+      {
+        "slug": "authorization",
+        "title": "Authorization"
+      },
+      {
+        "slug": "verification",
+        "title": "Email Verification"
+      },
+      {
+        "slug": "encryption",
+        "title": "Encryption"
+      },
+      {
+        "slug": "hashing",
+        "title": "Hashing"
+      },
+      {
+        "slug": "passwords",
+        "title": "Resetting Passwords"
+      },
+      {
+        "slug": "social-login",
+        "title": "Social Login"
+      }
+    ]
+  },
+  {
+    "section": "Communication",
+    "items": [
+      {
+        "slug": "mail",
+        "title": "Mail"
+      },
+      {
+        "slug": "notifications",
+        "title": "Notifications"
+      },
+      {
+        "slug": "slack",
+        "title": "Slack"
+      },
+      {
+        "slug": "sms",
+        "title": "SMS"
+      }
+    ]
+  },
+  {
+    "section": "Utilities",
+    "items": [
+      {
+        "slug": "time",
+        "title": "Dates and Time"
+      },
+      {
+        "slug": "lottery",
+        "title": "Lottery"
+      },
+      {
+        "slug": "strings",
+        "title": "Strings and Numbers"
+      }
+    ]
+  },
+  {
+    "section": "Testing",
+    "items": [
+      {
+        "slug": "testing",
+        "title": "Testing"
+      }
+    ]
+  }
+]

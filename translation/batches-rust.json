@@ -1,0 +1,153 @@
+[
+  {
+    "slugs": [
+      "installation",
+      "development",
+      "configuration",
+      "structure",
+      "prelude",
+      "deployment",
+      "lifecycle",
+      "container",
+      "context",
+      "routing",
+      "handlers"
+    ],
+    "bytes": 139035,
+    "id": 1
+  },
+  {
+    "slugs": [
+      "middleware",
+      "requests"
+    ],
+    "bytes": 46682,
+    "id": 2
+  },
+  {
+    "slugs": [
+      "validation"
+    ],
+    "bytes": 81795,
+    "id": 3
+  },
+  {
+    "slugs": [
+      "responses",
+      "urls",
+      "session",
+      "cookies",
+      "csrf",
+      "errors",
+      "logging",
+      "tracing"
+    ],
+    "bytes": 122303,
+    "id": 4
+  },
+  {
+    "slugs": [
+      "inertia",
+      "views",
+      "templates",
+      "head",
+      "broadcasting",
+      "cache"
+    ],
+    "bytes": 152250,
+    "id": 5
+  },
+  {
+    "slugs": [
+      "tasks",
+      "console",
+      "events",
+      "feature-flags",
+      "filesystem",
+      "http-client"
+    ],
+    "bytes": 140712,
+    "id": 6
+  },
+  {
+    "slugs": [
+      "packages",
+      "processes"
+    ],
+    "bytes": 44209,
+    "id": 7
+  },
+  {
+    "slugs": [
+      "queues"
+    ],
+    "bytes": 74657,
+    "id": 8
+  },
+  {
+    "slugs": [
+      "rate-limiting",
+      "scheduling",
+      "websockets",
+      "workflows",
+      "database"
+    ],
+    "bytes": 151670,
+    "id": 9
+  },
+  {
+    "slugs": [
+      "queries",
+      "pagination",
+      "schema",
+      "migrations",
+      "seeding",
+      "redis"
+    ],
+    "bytes": 129316,
+    "id": 10
+  },
+  {
+    "slugs": [
+      "models"
+    ],
+    "bytes": 70103,
+    "id": 11
+  },
+  {
+    "slugs": [
+      "model-relationships",
+      "factories",
+      "search"
+    ],
+    "bytes": 133752,
+    "id": 12
+  },
+  {
+    "slugs": [
+      "authentication",
+      "authorization",
+      "verification",
+      "encryption",
+      "hashing",
+      "passwords",
+      "social-login",
+      "mail"
+    ],
+    "bytes": 144233,
+    "id": 13
+  },
+  {
+    "slugs": [
+      "notifications",
+      "slack",
+      "sms",
+      "time",
+      "lottery",
+      "strings",
+      "testing"
+    ],
+    "bytes": 119254,
+    "id": 14
+  }
+]

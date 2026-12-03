@@ -1,20 +1,27 @@
 # -*- coding: utf-8 -*-
-"""Heuristic audit for untranslated English prose in source/zh."""
+"""Heuristic audit for untranslated English prose in a Chinese docs set.
+
+Usage: python tools/audit_zh.py [version]
+"""
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ZH = ROOT / "source" / "zh"
-NAV = json.loads((ROOT / "source" / "nav.json").read_text(encoding="utf-8"))
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "rust"
+BASE = ROOT / "source" / VERSION
+ZH = BASE / "zh"
+NAV = json.loads((BASE / "nav.json").read_text(encoding="utf-8"))
 ORDER = [item["slug"] for group in NAV for item in group["items"]]
 
 PROPER = re.compile(
-    r"\b(Laravel|Rust|Cargo|Axum|Tokio|Inertia|React|TypeScript|Tailwind|Vite|"
+    r"\b(Laravel|Rust|Go|Cargo|Axum|Tokio|Inertia|React|TypeScript|Tailwind|Vite|"
     r"PostgreSQL|Postgres|MySQL|SQLite|Redis|Valkey|Composer|Herd|Pusher|Reverb|"
     r"WebSocket|HTTP|JSON|HTML|CSS|SQL|API|CLI|URL|UUID|JWT|S3|SQS|SMTP|PDF|"
     r"PHP|Node|npm|Mutex|RwLock|Option|Result|String|Vec|HashMap|DateTime|"
-    r"OpenTelemetry|Grafana|Prometheus|Sentry|Horizon|Octane|Sail|Envoy|Nginx)\b"
+    r"OpenTelemetry|Grafana|Prometheus|Sentry|Horizon|Octane|Sail|Envoy|Nginx|"
+    r"goroutine|Handler|Request|Response|Services)\b"
 )
 CJK = re.compile(r"[\u4e00-\u9fff]")
 LATIN_WORD = re.compile(r"[A-Za-z][A-Za-z'’\-]*")
@@ -58,11 +65,11 @@ def main() -> None:
             suspicious_files.append((slug, total_cjk, total_latin, flags))
 
     if not suspicious_files:
-        print("未发现明显的整段英文残留。")
+        print(f"[{VERSION}] 未发现明显的整段英文残留。")
         return
 
     for slug, cjk, latin, flags in suspicious_files:
-        print(f"\n{slug}: 中文 {cjk} 字 / 英文 {latin} 词")
+        print(f"\n[{VERSION}] {slug}: 中文 {cjk} 字 / 英文 {latin} 词")
         for line in flags[:4]:
             print("  !", line[:160])
 

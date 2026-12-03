@@ -5,7 +5,7 @@
   var root = doc.documentElement;
 
   /* ---------- 主题切换 ---------- */
-  var THEME_KEY = "laravel-rust-theme";
+  var THEME_KEY = "laravel-docs-theme";
   var themeBtn = doc.querySelector("[data-theme-toggle]");
   if (themeBtn) {
     themeBtn.setAttribute(
@@ -19,6 +19,33 @@
       try {
         localStorage.setItem(THEME_KEY, next);
       } catch (e) {}
+    });
+  }
+
+  /* ---------- 版本切换 ---------- */
+  var switcher = doc.querySelector("[data-version-switcher]");
+  if (switcher) {
+    var versionBtn = switcher.querySelector("[data-version-toggle]");
+    var versionMenu = switcher.querySelector("[data-version-menu]");
+    var setVersionMenu = function (open) {
+      switcher.classList.toggle("open", open);
+      if (versionBtn) versionBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (versionMenu) versionMenu.hidden = !open;
+    };
+    if (versionBtn) {
+      versionBtn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        setVersionMenu(versionMenu && versionMenu.hidden);
+      });
+    }
+    doc.addEventListener("click", function (event) {
+      if (!switcher.contains(event.target)) setVersionMenu(false);
+    });
+    doc.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && versionMenu && !versionMenu.hidden) {
+        setVersionMenu(false);
+        if (versionBtn) versionBtn.focus();
+      }
     });
   }
 
@@ -191,14 +218,16 @@
   var currentResults = [];
 
   var basePath = (function () {
-    var script = doc.querySelector('script[src$="assets/app.js"]');
+    var script = doc.querySelector('script[src*="assets/app.js"]');
     var src = script ? script.getAttribute("src") : "assets/app.js";
     return src.replace(/app\.js(\?.*)?$/, "");
   })();
 
+  var searchIndexUrl = root.getAttribute("data-search-index") || basePath + "search-index.json";
+
   function loadIndex() {
     if (indexPromise) return indexPromise;
-    indexPromise = fetch(basePath + "search-index.json")
+    indexPromise = fetch(searchIndexUrl)
       .then(function (response) {
         return response.json();
       })

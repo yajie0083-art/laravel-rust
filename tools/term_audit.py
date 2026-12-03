@@ -1,13 +1,19 @@
 # -*- coding: utf-8 -*-
-"""Report common English terms left in Chinese prose (code blocks excluded)."""
+"""Report common English terms left in Chinese prose (code blocks excluded).
+
+Usage: python tools/term_audit.py [version]
+"""
 import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ZH = ROOT / "source" / "zh"
-NAV = json.loads((ROOT / "source" / "nav.json").read_text(encoding="utf-8"))
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "rust"
+BASE = ROOT / "source" / VERSION
+ZH = BASE / "zh"
+NAV = json.loads((BASE / "nav.json").read_text(encoding="utf-8"))
 ORDER = [item["slug"] for group in NAV for item in group["items"]]
 
 TERMS = [
@@ -41,11 +47,14 @@ for slug in ORDER:
     for match in PATTERN.finditer(prose):
         term = match.group(1).lower()
         counts[term] += 1
-        examples.setdefault(term, (slug, prose[max(0, match.start() - 40) : match.end() + 40].replace("\n", " ")))
+        examples.setdefault(
+            term,
+            (slug, prose[max(0, match.start() - 40) : match.end() + 40].replace("\n", " ")),
+        )
 
 if not counts:
-    print("正文中未发现常见英文术语残留。")
+    print(f"[{VERSION}] 正文中未发现常见英文术语残留。")
 else:
     for term, count in counts.most_common():
         slug, example = examples[term]
-        print(f"{term:22s} {count:3d}  {slug}: …{example}…")
+        print(f"[{VERSION}] {term:22s} {count:3d}  {slug}: …{example}…")

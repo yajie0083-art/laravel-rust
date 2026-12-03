@@ -2,29 +2,25 @@
 "use strict";
 
 /**
- * Laravel Rust 文档 MCP 服务
+ * Laravel 中文文档 MCP 服务（Rust / Go 双版本）
  *
- * 零依赖，stdio JSON-RPC。只读本地 source/zh 与 source/en，不访问网络。
+ * 零依赖，stdio JSON-RPC。只读本地 source/<version>/zh 与 source/<version>/en，不访问网络。
  * 用法：node mcp/server.js
- * 可选环境变量：LARAVEL_RUST_DOCS_ROOT（默认为本文件上一级目录）
+ * 可选环境变量：LARAVEL_DOCS_ROOT（默认为本文件上一级目录）
  */
 
 const fs = require("fs");
 const path = require("path");
 const readline = require("readline");
 
-const ROOT = process.env.LARAVEL_RUST_DOCS_ROOT
-  ? path.resolve(process.env.LARAVEL_RUST_DOCS_ROOT)
-  : path.resolve(__dirname, "..");
+const docsRoot = process.env.LARAVEL_DOCS_ROOT || process.env.LARAVEL_RUST_DOCS_ROOT;
+const ROOT = docsRoot ? path.resolve(docsRoot) : path.resolve(__dirname, "..");
 
 const SOURCE = path.join(ROOT, "source");
-const NAV_PATH = path.join(SOURCE, "nav.json");
-const NAV_ZH_PATH = path.join(SOURCE, "nav.zh.json");
-const ZH_DIR = path.join(SOURCE, "zh");
-const EN_DIR = path.join(SOURCE, "en");
-
-const SERVER_NAME = "laravel-rust-docs";
-const SERVER_VERSION = "1.0.0";
+const VERSIONS_PATH = path.join(SOURCE, "versions.json");
+const SERVER_NAME = "laravel-docs";
+const SERVER_VERSION = "2.0.0";
+const DEFAULT_VERSION = "rust";
 const DEFAULT_MAX_CHARS = 30000;
 const MAX_PAGE_CHARS = 80000;
 
@@ -132,38 +128,20 @@ function makeSnippet(plain, query, terms, codeBlocks) {
   }`;
 }
 
-let nav;
-let navZh;
-let sectionZh = {};
-let titleZh = {};
-
+let versions;
 try {
-  nav = readJson(NAV_PATH);
-  navZh = readJson(NAV_ZH_PATH);
-  sectionZh = Object.fromEntries((navZh.sections || []).map((item) => [item.en, item.zh]));
-  titleZh = navZh.titles || {};
+  versions = readJson(VERSIONS_PATH);
 } catch (error) {
-  log("无法读取 source/nav.json 或 source/nav.zh.json:", error.message);
+  log("无法读取 source/versions.json:", error.message);
   process.exit(1);
 }
 
-const pageMeta = [];
-for (const group of nav) {
-  for (const item of group.items) {
-    pageMeta.push({
-      slug: item.slug,
-      titleEn: item.title,
-      titleZh: titleZh[item.slug] || item.title,
-      sectionEn: group.section,
-      sectionZh: sectionZh[group.section] || group.section,
-    });
-  }
-}
+const versionData = new Map();
 
-function readDoc(slug, language, allowFallback = true) {
+function readDoc(data, slug, language, allowFallback = true) {
   const order = language === "en" ? ["en", "zh"] : ["zh", "en"];
   for (const current of order) {
-    const directory = current === "en" ? EN_DIR : ZH_DIR;
+    const directory = current === "en" ? data.enDir : data.zhDir;
     const file = path.join(directory, `${slug}.md`);
     if (fs.existsSync(file)) {
       return {
@@ -177,10 +155,10 @@ function readDoc(slug, language, allowFallback = true) {
   throw new Error(`未找到文档：${slug}（${language}）`);
 }
 
-function parseDoc(meta, language) {
+function parseDoc(data, meta, language) {
   let source;
   try {
-    source = readDoc(meta.slug, language, false);
+    source = readDoc(data, meta.slug, language, false);
   } catch (error) {
     return null;
   }
@@ -290,6 +268,7 @@ function parseDoc(meta, language) {
     titleZh: meta.titleZh,
     section: meta.sectionZh,
     sectionEn: meta.sectionEn,
+    version: data.id,
     language: source.language,
     path: source.path,
     raw: source.text,
@@ -305,32 +284,85 @@ function parseDoc(meta, language) {
   };
 }
 
-const docsBySlug = new Map();
-let parsedCount = 0;
-
-for (const meta of pageMeta) {
-  const entry = { meta };
-  entry.zh = parseDoc(meta, "zh");
-  entry.en = parseDoc(meta, "en");
-  if (entry.zh) parsedCount += 1;
-  if (!entry.zh && !entry.en) log(`缺少文档文件：${meta.slug}`);
-  docsBySlug.set(meta.slug, entry);
-}
-
-function pickDoc(slug, language) {
-  if (!/^[a-z0-9-]+$/.test(String(slug || ""))) {
-    throw new Error(`非法 slug：${slug}`);
+for (const version of versions) {
+  const base = path.join(SOURCE, version.id);
+  let nav;
+  let navZh;
+  try {
+    nav = readJson(path.join(base, "nav.json"));
+    navZh = readJson(path.join(base, "nav.zh.json"));
+  } catch (error) {
+    log(`无法读取 ${version.id} 的导航文件:`, error.message);
+    process.exit(1);
   }
-  const entry = docsBySlug.get(slug);
-  if (!entry) throw new Error(`未找到文档：${slug}`);
-  const doc = language === "en" ? entry.en || entry.zh : entry.zh || entry.en;
-  if (!doc) throw new Error(`文档没有可用内容：${slug}`);
-  return doc;
+
+  const data = {
+    ...version,
+    base,
+    enDir: path.join(base, "en"),
+    zhDir: path.join(base, "zh"),
+    nav,
+    navZh,
+    sectionZh: Object.fromEntries((navZh.sections || []).map((item) => [item.en, item.zh])),
+    titleZh: navZh.titles || {},
+    pageMeta: [],
+    docsBySlug: new Map(),
+    codeIndex: [],
+    parsedCount: 0,
+  };
+
+  for (const group of nav) {
+    for (const item of group.items) {
+      data.pageMeta.push({
+        slug: item.slug,
+        titleEn: item.title,
+        titleZh: data.titleZh[item.slug] || item.title,
+        sectionEn: group.section,
+        sectionZh: data.sectionZh[group.section] || group.section,
+      });
+    }
+  }
+
+  for (const meta of data.pageMeta) {
+    const entry = { meta };
+    entry.zh = parseDoc(data, meta, "zh");
+    entry.en = parseDoc(data, meta, "en");
+    if (entry.zh) data.parsedCount += 1;
+    if (!entry.zh && !entry.en) log(`[${version.id}] 缺少文档文件：${meta.slug}`);
+    data.docsBySlug.set(meta.slug, entry);
+  }
+
+  for (const entry of data.docsBySlug.values()) {
+    for (const doc of [entry.zh, entry.en]) {
+      if (!doc) continue;
+      for (const heading of doc.headings) {
+        for (const block of heading.codeBlocks) {
+          data.codeIndex.push({
+            doc,
+            heading,
+            language: block.language,
+            code: block.code,
+          });
+        }
+      }
+    }
+  }
+
+  versionData.set(version.id, data);
 }
 
-function docsFor(language) {
+function getVersion(value) {
+  const id = String(value || DEFAULT_VERSION);
+  const data = versionData.get(id);
+  if (!data) {
+    throw new Error(`未知版本：${id}。可用版本：${[...versionData.keys()].join(", ")}`);
+  }
+  return data;
+}
+
+function docsFor(data, language) {
   const docs = [];
-  for (const entry of docsBySlug.values()) {
+  for (const entry of data.docsBySlug.values()) {
     if (language === "en") {
       if (entry.en) docs.push(entry.en);
     } else if (language === "both") {
@@ -344,7 +376,22 @@ function docsFor(language) {
   return docs;
 }
 
-function evaluateSection(doc, section, query, terms) {
+function pickDoc(data, slug, language) {
+  if (!/^[a-z0-9-]+$/.test(String(slug || ""))) {
+    throw new Error(`非法 slug：${slug}`);
+  }
+  const entry = data.docsBySlug.get(slug);
+  if (!entry) throw new Error(`未找到文档：${slug}（版本：${data.id}）`);
+  const doc = language === "en" ? entry.en || entry.zh : entry.zh || entry.en;
+  if (!doc) throw new Error(`文档没有可用内容：${slug}`);
+  return doc;
+}
+
+function officialUrl(data, slug, anchor) {
+  return `${data.docsBase}/${slug}${anchor ? `#${anchor}` : ""}`;
+}
+
+function evaluateSection(data, doc, section, query, terms) {
   const title = String(doc.title || "").toLowerCase();
   const heading = String(section.title || "").toLowerCase();
   const plain = String(section.plain || "").toLowerCase();
@@ -382,6 +429,7 @@ function evaluateSection(doc, section, query, terms) {
   if (!score) return null;
 
   return {
+    version: data.id,
     slug: doc.slug,
     title: doc.title,
     section: section.title || doc.title,
@@ -390,13 +438,12 @@ function evaluateSection(doc, section, query, terms) {
     score,
     snippet: makeSnippet(section.plain, query, terms, section.codeBlocks),
     path: doc.path,
-    url: `https://laravel.com/rust/docs/${doc.slug}${
-      section.anchor ? `#${section.anchor}` : ""
-    }`,
+    url: officialUrl(data, doc.slug, section.anchor),
   };
 }
 
 function searchDocs(args) {
+  const data = getVersion(args.version);
   const query = String(args.query || "").trim();
   if (!query) throw new Error("query 不能为空");
   const queryLower = query.toLowerCase();
@@ -405,9 +452,9 @@ function searchDocs(args) {
   const limit = clamp(args.limit, 1, 20, 8);
   const results = [];
 
-  for (const doc of docsFor(language)) {
+  for (const doc of docsFor(data, language)) {
     for (const heading of doc.headings) {
-      const result = evaluateSection(doc, heading, queryLower, terms);
+      const result = evaluateSection(data, doc, heading, queryLower, terms);
       if (result) results.push(result);
     }
   }
@@ -432,25 +479,27 @@ function searchDocs(args) {
   });
 
   return {
+    version: data.id,
     query,
     language,
     total: ordered.length,
     results: ordered.slice(0, limit),
     hint:
       ordered.length === 0
-        ? "没有匹配结果。可以先用 laravel_rust_list_pages 查看主题，或改用英文 API 名称搜索。"
+        ? "没有匹配结果。可以先用 laravel_docs_list_pages 查看主题，或改用英文 API 名称搜索。"
         : undefined,
   };
 }
 
-function pageText(doc, maxChars) {
+function pageText(data, doc, maxChars) {
   const header = [
     `文档：${doc.title}`,
+    `- 版本：${data.label}（${data.id}）`,
     `- slug: ${doc.slug}`,
     `- 分区：${doc.section}`,
     `- 语言：${doc.language === "zh" ? "中文翻译" : "英文原文"}`,
     `- 源文件：${doc.path}`,
-    `- 官方英文：https://laravel.com/rust/docs/${doc.slug}`,
+    `- 官方英文：${officialUrl(data, doc.slug)}`,
     "",
     "---",
     "",
@@ -467,26 +516,28 @@ function pageText(doc, maxChars) {
     .join("\n");
 
   return {
-    text: `${full.slice(0, maxChars)}\n\n[文档过长，已截断。请用 laravel_rust_get_section 读取具体小节。]\n\n可用小节：\n${outline}`,
+    text: `${full.slice(0, maxChars)}\n\n[文档过长，已截断。请用 laravel_docs_get_section 读取具体小节。]\n\n可用小节：\n${outline}`,
     truncated: true,
   };
 }
 
 function getPage(args) {
-  const doc = pickDoc(args.slug, args.lang === "en" ? "en" : "zh");
+  const data = getVersion(args.version);
+  const doc = pickDoc(data, args.slug, args.lang === "en" ? "en" : "zh");
   const maxChars = clamp(args.max_chars, 1000, MAX_PAGE_CHARS, DEFAULT_MAX_CHARS);
-  return pageText(doc, maxChars).text;
+  return pageText(data, doc, maxChars).text;
 }
 
-function sectionText(doc, heading, anchor) {
+function sectionText(data, doc, heading, anchor) {
   const actualAnchor = anchor || heading.anchor;
   const header = [
     `小节：${heading.title}`,
+    `- 版本：${data.label}（${data.id}）`,
     `- slug: ${doc.slug}`,
     `- anchor: ${actualAnchor}`,
     `- 页面：${doc.title}`,
     `- 源文件：${doc.path}`,
-    `- 官方英文：https://laravel.com/rust/docs/${doc.slug}#${actualAnchor}`,
+    `- 官方英文：${officialUrl(data, doc.slug, actualAnchor)}`,
     "",
     "---",
     "",
@@ -498,15 +549,17 @@ function sectionText(doc, heading, anchor) {
 }
 
 function getSection(args) {
-  const doc = pickDoc(args.slug, args.lang === "en" ? "en" : "zh");
+  const data = getVersion(args.version);
+  const doc = pickDoc(data, args.slug, args.lang === "en" ? "en" : "zh");
   const anchor = String(args.anchor || "").trim();
 
   if (!anchor || anchor === "top") {
     return `${[
       `文档：${doc.title}`,
+      `- 版本：${data.label}（${data.id}）`,
       `- slug: ${doc.slug}`,
       `- 源文件：${doc.path}`,
-      `- 官方英文：https://laravel.com/rust/docs/${doc.slug}`,
+      `- 官方英文：${officialUrl(data, doc.slug)}`,
       "",
       "---",
       "",
@@ -514,7 +567,7 @@ function getSection(args) {
   }
 
   const heading = doc.headings.find((item) => item.anchor === anchor);
-  if (heading) return sectionText(doc, heading, anchor);
+  if (heading) return sectionText(data, doc, heading, anchor);
 
   const marker = `<a name="${anchor}"></a>`;
   const markerIndex = doc.raw.indexOf(marker);
@@ -532,9 +585,10 @@ function getSection(args) {
     if (item.startLine <= lineIndex) best = item;
   }
   if (best && lineIndex < best.endLine) {
-    return sectionText(doc, best, anchor);
+    return sectionText(data, doc, best, anchor);
   }
   return sectionText(
+    data,
     doc,
     {
       title: doc.title,
@@ -546,13 +600,15 @@ function getSection(args) {
 }
 
 function outline(args) {
-  const doc = pickDoc(args.slug, args.lang === "en" ? "en" : "zh");
+  const data = getVersion(args.version);
+  const doc = pickDoc(data, args.slug, args.lang === "en" ? "en" : "zh");
   return {
+    version: data.id,
     slug: doc.slug,
     title: doc.title,
     language: doc.language,
     path: doc.path,
-    url: `https://laravel.com/rust/docs/${doc.slug}`,
+    url: officialUrl(data, doc.slug),
     headings: doc.headings.map((heading) => ({
       level: heading.level,
       title: heading.title,
@@ -563,12 +619,13 @@ function outline(args) {
 }
 
 function listPages(args) {
+  const data = getVersion(args.version);
   const filter = String(args.section || "").trim().toLowerCase();
   const sections = [];
   let total = 0;
 
-  for (const group of nav) {
-    const zh = sectionZh[group.section] || group.section;
+  for (const group of data.nav) {
+    const zh = data.sectionZh[group.section] || group.section;
     if (
       filter &&
       !group.section.toLowerCase().includes(filter) &&
@@ -579,46 +636,50 @@ function listPages(args) {
 
     const pages = group.items.map((item) => ({
       slug: item.slug,
-      title: titleZh[item.slug] || item.title,
+      title: data.titleZh[item.slug] || item.title,
       titleEn: item.title,
-      url: `https://laravel.com/rust/docs/${item.slug}`,
-      path: `source/zh/${item.slug}.md`,
+      url: officialUrl(data, item.slug),
+      path: `source/${data.id}/zh/${item.slug}.md`,
     }));
     total += pages.length;
     sections.push({ section: group.section, sectionZh: zh, pages });
   }
 
-  return { totalPages: total, sections };
+  return { version: data.id, totalPages: total, sections };
 }
 
-const codeIndex = [];
-for (const entry of docsBySlug.values()) {
-  for (const doc of [entry.zh, entry.en]) {
-    if (!doc) continue;
-    for (const heading of doc.headings) {
-      for (const block of heading.codeBlocks) {
-        codeIndex.push({
-          doc,
-          heading,
-          language: block.language,
-          code: block.code,
-        });
-      }
-    }
-  }
+function listVersions() {
+  return {
+    default: DEFAULT_VERSION,
+    versions: versions.map((version) => {
+      const data = versionData.get(version.id);
+      return {
+        id: version.id,
+        name: version.name,
+        label: version.label,
+        status: version.status,
+        sections: data.nav.length,
+        totalPages: data.pageMeta.length,
+        translatedPages: data.parsedCount,
+        official: version.official,
+        siteHome: `site/${version.id}/index.html`,
+      };
+    }),
+  };
 }
 
 function getCodeExamples(args) {
+  const data = getVersion(args.version);
   const query = String(args.query || "").trim().toLowerCase();
   const limit = clamp(args.limit, 1, 10, 5);
   const docLanguage = ["zh", "en", "both"].includes(args.doc_lang) ? args.doc_lang : "zh";
-  const aliases = { rs: "rust", sh: "shell", bash: "shell", zsh: "shell" };
+  const aliases = { rs: "rust", sh: "shell", bash: "shell", zsh: "shell", golang: "go" };
   const wanted = String(args.language || "").trim().toLowerCase();
   const language = aliases[wanted] || wanted;
   const scored = [];
   const seen = new Set();
 
-  for (const item of codeIndex) {
+  for (const item of data.codeIndex) {
     if (docLanguage === "zh" && item.doc.language !== "zh") continue;
     if (docLanguage === "en" && item.doc.language !== "en") continue;
     if (language && item.language.toLowerCase() !== language) continue;
@@ -636,24 +697,23 @@ function getCodeExamples(args) {
       if (item.heading.plain.toLowerCase().includes(query)) score += 3;
       if (item.doc.title.toLowerCase().includes(query)) score += 5;
     } else {
-      score = item.language === "rust" ? 1 : 0;
+      const primary = data.id === "go" ? "go" : "rust";
+      score = item.language.toLowerCase() === primary ? 1 : 0;
     }
 
     if (!score) continue;
 
     scored.push({
+      version: data.id,
       slug: item.doc.slug,
       title: item.doc.title,
       section: item.heading.title,
       anchor: item.heading.anchor,
       language: item.language,
       score,
-      code:
-        item.code.length > 5000
-          ? `${item.code.slice(0, 5000)}\n…[代码已截断]`
-          : item.code,
+      code: item.code.length > 5000 ? `${item.code.slice(0, 5000)}\n…[代码已截断]` : item.code,
       path: item.doc.path,
-      url: `https://laravel.com/rust/docs/${item.doc.slug}#${item.heading.anchor}`,
+      url: officialUrl(data, item.doc.slug, item.heading.anchor),
     });
   }
 
@@ -663,6 +723,7 @@ function getCodeExamples(args) {
   });
 
   return {
+    version: data.id,
     query,
     language: language || null,
     total: scored.length,
@@ -670,15 +731,27 @@ function getCodeExamples(args) {
   };
 }
 
+const versionIds = versions.map((version) => version.id);
+
+function versionSchema(description) {
+  return {
+    type: "string",
+    enum: versionIds,
+    default: DEFAULT_VERSION,
+    description: description || "文档版本：rust 或 go，默认 rust",
+  };
+}
+
 const TOOLS = [
   {
-    name: "laravel_rust_search",
+    name: "laravel_docs_search",
     description:
-      "全文搜索 Laravel Rust 0.x 文档（67 篇），返回最相关的页面/小节、锚点、摘要与官方链接。写代码前先用它定位文档。",
+      "全文搜索 Laravel 中文文档，支持 Rust 与 Go 两个版本。返回最相关的页面/小节、锚点、摘要与官方链接。写代码前先用它定位文档。",
     inputSchema: {
       type: "object",
       properties: {
         query: { type: "string", description: "搜索词，可以是中文概念或英文 API 名" },
+        version: versionSchema(),
         limit: { type: "integer", minimum: 1, maximum: 20, default: 8 },
         lang: { type: "string", enum: ["zh", "en", "both"], default: "zh" },
       },
@@ -687,13 +760,14 @@ const TOOLS = [
     },
   },
   {
-    name: "laravel_rust_get_page",
+    name: "laravel_docs_get_page",
     description:
       "读取整篇文档的 Markdown。长文档可能截断；大页面建议先用 outline 看结构，再用 get_section 读小节。",
     inputSchema: {
       type: "object",
       properties: {
         slug: { type: "string", description: "文档 slug，例如 routing、models、queues" },
+        version: versionSchema(),
         lang: { type: "string", enum: ["zh", "en"], default: "zh" },
         max_chars: { type: "integer", minimum: 1000, maximum: 80000, default: 30000 },
       },
@@ -702,7 +776,7 @@ const TOOLS = [
     },
   },
   {
-    name: "laravel_rust_get_section",
+    name: "laravel_docs_get_section",
     description:
       "按锚点读取某个页面的一节 Markdown，包含该节的子小节。适合大文档，避免整页内容占用上下文。",
     inputSchema: {
@@ -710,6 +784,7 @@ const TOOLS = [
       properties: {
         slug: { type: "string", description: "文档 slug" },
         anchor: { type: "string", description: "小节锚点，例如 the-jobs-table" },
+        version: versionSchema(),
         lang: { type: "string", enum: ["zh", "en"], default: "zh" },
       },
       required: ["slug", "anchor"],
@@ -717,38 +792,50 @@ const TOOLS = [
     },
   },
   {
-    name: "laravel_rust_list_pages",
-    description: "按官方侧边栏列出章节与全部文档，可先用来确定该读哪一篇。",
+    name: "laravel_docs_list_pages",
+    description: "按官方侧边栏列出某个版本的全部章节与文档，可先用来确定该读哪一篇。",
     inputSchema: {
       type: "object",
       properties: {
+        version: versionSchema(),
         section: { type: "string", description: "可选，按章节名过滤，支持中英文" },
       },
       additionalProperties: false,
     },
   },
   {
-    name: "laravel_rust_get_code_examples",
+    name: "laravel_docs_list_versions",
+    description: "列出可用的文档版本（Rust / Go）、章节数、页面数与中文翻译进度。",
+    inputSchema: {
+      type: "object",
+      properties: {},
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "laravel_docs_get_code_examples",
     description:
-      "搜索文档中的代码示例，可按代码语言过滤（rust、shell、toml、js、html 等）。",
+      "搜索文档中的代码示例，可按代码语言过滤（rust、go、shell、toml、js、html 等）。",
     inputSchema: {
       type: "object",
       properties: {
-        query: { type: "string", description: "代码或主题关键词，例如 dispatch、Valid、migrate" },
+        query: { type: "string", description: "代码或主题关键词，例如 dispatch、Validate、migrate" },
+        version: versionSchema(),
         limit: { type: "integer", minimum: 1, maximum: 10, default: 5 },
-        language: { type: "string", description: "代码围栏语言，例如 rust、shell、toml" },
+        language: { type: "string", description: "代码围栏语言，例如 rust、go、shell、toml" },
         doc_lang: { type: "string", enum: ["zh", "en", "both"], default: "zh" },
       },
       additionalProperties: false,
     },
   },
   {
-    name: "laravel_rust_outline",
-    description: "列出某个页面的标题、层级和锚点，先看结构再决定读取哪些小节。",
+    name: "laravel_docs_outline",
+    description: "列出某个页面在指定版本下的标题、层级和锚点，先看结构再决定读取哪些小节。",
     inputSchema: {
       type: "object",
       properties: {
         slug: { type: "string", description: "文档 slug" },
+        version: versionSchema(),
         lang: { type: "string", enum: ["zh", "en"], default: "zh" },
       },
       required: ["slug"],
@@ -768,17 +855,25 @@ function jsonResult(value) {
 function callTool(name, args) {
   switch (name) {
     case "laravel_rust_search":
+    case "laravel_docs_search":
       return jsonResult(searchDocs(args || {}));
     case "laravel_rust_get_page":
+    case "laravel_docs_get_page":
       return textResult(getPage(args || {}));
     case "laravel_rust_get_section":
+    case "laravel_docs_get_section":
       return textResult(getSection(args || {}));
     case "laravel_rust_list_pages":
+    case "laravel_docs_list_pages":
       return jsonResult(listPages(args || {}));
     case "laravel_rust_get_code_examples":
+    case "laravel_docs_get_code_examples":
       return jsonResult(getCodeExamples(args || {}));
     case "laravel_rust_outline":
+    case "laravel_docs_outline":
       return jsonResult(outline(args || {}));
+    case "laravel_docs_list_versions":
+      return jsonResult(listVersions());
     default:
       throw new Error(`未知工具：${name}`);
   }
@@ -802,7 +897,7 @@ function handleMessage(message) {
         capabilities: { tools: {} },
         serverInfo: { name: SERVER_NAME, version: SERVER_VERSION },
         instructions:
-          "Laravel Rust 0.x 文档检索服务。先用 laravel_rust_search 定位，再用 get_section 读取小节；英文原文为准。",
+          "Laravel 中文文档检索服务，支持 Rust 与 Go 两个版本（version 参数，默认 rust）。先用 laravel_docs_search 定位，再用 get_section 读取小节；英文原文为准。",
       },
     });
     return;
@@ -857,8 +952,11 @@ function handleMessage(message) {
   }
 }
 
-log(`docs root: ${ROOT}`);
-log(`indexed ${parsedCount} Chinese pages, ${codeIndex.length} code blocks`);
+for (const data of versionData.values()) {
+  log(
+    `[${data.id}] indexed ${data.parsedCount}/${data.pageMeta.length} Chinese pages, ${data.codeIndex.length} code blocks`
+  );
+}
 
 const reader = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
 
